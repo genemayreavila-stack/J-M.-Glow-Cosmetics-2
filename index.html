@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,11 +13,1587 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              gold: {
+                DEFAULT: '#D4AF37',
+                light: '#F5E080',
+                dark: '#AA7C11'
+              },
+              charcoal: '#111111',
+              luxe: {
+                obsidian: '#111111',
+                gray: '#1A1A1A',
+                indigo: '#1E1E1E',
+                cream: '#F8E8E8',
+                nude: '#FCF8F8'
+              }
+            },
+            fontFamily: {
+              serif: ['"Playfair Display"', 'Georgia', 'serif'],
+              sans: ['"Montserrat"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace']
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+      /* Smooth transitions for slide drawers and micro-animations */
+      .glass-panel {
+        background: rgba(17, 17, 17, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="bg-white dark:bg-luxe-obsidian text-neutral-800 dark:text-neutral-100 font-sans min-h-screen transition-colors duration-300 overflow-x-hidden">
+
+    <!-- Sticky Navigation Bar -->
+    <header id="main-navigation" class="fixed top-0 left-0 right-0 w-full z-40 py-5 transition-all duration-300 bg-transparent text-white">
+      <div class="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
+        <!-- Logo -->
+        <div class="logo shrink-0">
+          <a href="#inicio" class="font-serif text-xl sm:text-2xl font-black tracking-tighter text-white transition-colors duration-200">
+            J & M. <span class="text-gold">GLOWS</span>
+          </a>
+        </div>
+
+        <!-- Desktop Navigation list -->
+        <nav class="hidden md:flex items-center space-x-8 text-[11px] uppercase tracking-[0.2em] font-semibold text-gray-300">
+          <a href="#inicio" class="hover:text-gold hover:border-b hover:border-gold pb-1 transition-all duration-200">Inicio</a>
+          <a href="#productos" class="hover:text-gold hover:border-b hover:border-gold pb-1 transition-all duration-200">Productos</a>
+          <a href="#colecciones" class="hover:text-gold hover:border-b hover:border-gold pb-1 transition-all duration-200">Colecciones</a>
+          <a href="#nosotros" class="hover:text-gold hover:border-b hover:border-gold pb-1 transition-all duration-200">Nosotros</a>
+          <a href="#contacto" class="hover:text-gold hover:border-b hover:border-gold pb-1 transition-all duration-200">Contacto</a>
+        </nav>
+
+        <!-- Tool Bar Controls -->
+        <div class="flex items-center space-x-3 sm:space-x-5">
+          <!-- Toggle Search input -->
+          <button id="search-toggle-btn" class="p-2 hover:text-gold transition-colors duration-200 text-white" aria-label="Abrir Buscador">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Toggle Theme system -->
+          <button id="theme-toggle-btn" class="p-2 hover:text-gold transition-colors duration-200 text-white" aria-label="Cambiar tema">
+            <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Shopping Bag list indicator -->
+          <button id="cart-drawer-btn" class="relative p-2 hover:text-gold transition-colors duration-200 text-white" aria-label="Abrir carrito">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-gold text-black text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center border border-charcoal shadow-sm transition-all duration-300 hidden">0</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" class="md:hidden p-2 hover:text-gold transition-colors duration-200 text-white" aria-label="Menú móvil">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Live Search Bar -->
+      <div id="search-bar-drawer" class="w-full bg-[#111111]/95 border-t border-gold/20 py-5 px-6 md:px-10 absolute left-0 right-0 hidden transition-all duration-300">
+        <div class="max-w-xl mx-auto flex items-center gap-3">
+          <i data-lucide="search" class="w-5 h-5 text-gold shrink-0"></i>
+          <input
+            id="search-input-field"
+            type="text"
+            placeholder="Buscar productos de alta gama (bases, labiales, iluminadores...)"
+            class="w-full bg-transparent text-white border-b border-gold/30 focus:border-gold py-1.5 px-2 text-sm outline-none font-sans placeholder-gray-500"
+          />
+          <button id="search-clear-btn" class="text-xs text-rose-400 hover:underline px-2 hidden">Limpiar</button>
+          <button id="search-close-btn" class="text-gray-400 hover:text-white" aria-label="Cerrar Buscador">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile navigation panel -->
+      <div id="mobile-navigation-drawer" class="md:hidden absolute top-full left-0 right-0 w-full bg-[#111111]/95 border-t border-neutral-900 shadow-2xl py-6 px-10 flex flex-col space-y-4 hidden animate-none">
+        <a href="#inicio" class="mobile-nav-link text-sm font-semibold uppercase tracking-[0.15em] text-white hover:text-gold border-b border-gold/10 pb-2">Inicio</a>
+        <a href="#productos" class="mobile-nav-link text-sm font-semibold uppercase tracking-[0.15em] text-white hover:text-gold border-b border-gold/10 pb-2">Productos</a>
+        <a href="#colecciones" class="mobile-nav-link text-sm font-semibold uppercase tracking-[0.15em] text-white hover:text-gold border-b border-gold/10 pb-2">Colecciones</a>
+        <a href="#nosotros" class="mobile-nav-link text-sm font-semibold uppercase tracking-[0.15em] text-white hover:text-gold border-b border-gold/10 pb-2">Nosotros</a>
+        <a href="#contacto" class="mobile-nav-link text-sm font-semibold uppercase tracking-[0.15em] text-white hover:text-gold border-b border-gold/10 pb-2">Contacto</a>
+      </div>
+    </header>
+
+    <!-- 1. Hero & Best-Sellers (Top block in "Bold Typography" editorial format) -->
+    <section id="inicio" class="min-h-screen bg-[#111111] text-white flex flex-col justify-between overflow-hidden relative">
+      <!-- Decorative background glow dots -->
+      <div class="absolute -top-40 right-0 w-[50vw] h-[55vw] rounded-full bg-gold/5 blur-[160px] pointer-events-none" />
+      <div class="absolute bottom-1/4 left-1/4 w-[35vw] h-[35vw] rounded-full bg-[#F8E8E8]/5 blur-[150px] pointer-events-none" />
+
+      <!-- Splitted Double Panel Content layout -->
+      <div class="flex-grow flex flex-col lg:flex-row items-stretch pt-24">
+        <!-- LEFT SCREEN: Editorial Typography Introduction -->
+        <div class="lg:w-[55%] p-8 sm:p-12 md:p-16 flex flex-col justify-center relative select-none">
+          <div class="absolute -left-24 top-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none hidden xl:block z-0 text-white">
+            <h2 class="text-[250px] font-serif font-black leading-none rotate-90 tracking-tighter uppercase">GLOW</h2>
+          </div>
+          
+          <div class="relative z-10 space-y-6">
+            <span class="text-gold text-xs font-bold uppercase tracking-[0.45em] block animate-pulse">Colección Glamour 2026</span>
+            <h1 class="text-5xl sm:text-6xl md:text-8xl font-serif font-black leading-[0.95] tracking-tighter mb-4 text-white uppercase sm:normal-case">
+              Descubre tu <br/>
+              <span class="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-gold via-gold-light to-gold-dark">brillo</span> perfecto
+            </h1>
+            <p class="text-gray-400 max-w-sm text-sm leading-relaxed tracking-wide font-light">
+              Maquillaje de alta gama diseñado meticulosamente para realzar la sofisticación de tu belleza natural con acabados de diamante hermosos.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 pt-4 shrink-0">
+              <a href="#catalogo" class="bg-gold text-black px-10 py-4 font-bold uppercase text-[11px] tracking-[0.25em] text-center hover:bg-white hover:text-black transition-all duration-300 shadow-lg cursor-pointer">
+                Comprar Ahora
+              </a>
+              <a href="#nosotros" class="border border-gold text-gold px-10 py-4 font-bold uppercase text-[11px] tracking-[0.25em] text-center hover:bg-gold hover:text-black transition-all duration-300 cursor-pointer">
+                Explorar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SCREEN: Exclusive Featured Products Quick Access Panel -->
+        <div class="lg:w-[45%] bg-[#F8E8E8] dark:bg-luxe-gray p-8 md:p-12 lg:p-16 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-gold/10">
+          <div class="flex justify-between items-end mb-8">
+            <h2 class="text-[#111111] dark:text-gold text-2xl md:text-3xl font-serif italic text-left">Best Sellers</h2>
+            <div class="flex items-center gap-2">
+               <span class="w-10 h-[1.5px] bg-[#111111] dark:bg-gold opacity-30"></span>
+               <span class="text-[#111111] dark:text-white text-[10px] uppercase font-bold tracking-widest">Edición Limitada</span>
+            </div>
+          </div>
+
+          <!-- Fast Showcase Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 flex-grow">
+            <!-- Diamond Glow Highlighter Box -->
+            <div onclick="openProductDetail(2)" class="bg-white dark:bg-neutral-900 border border-gold/10 hover:border-gold p-5 rounded-none flex flex-col justify-between group cursor-pointer transition-all duration-300">
+              <div class="aspect-square bg-gray-50 dark:bg-neutral-800 mb-4 overflow-hidden relative border border-gray-100 dark:border-neutral-800">
+                <img src="https://images.unsplash.com/photo-1522338223662-4217316715b9?auto=format&fit=crop&q=80&w=400" alt="Diamond Glow" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              </div>
+              <div class="space-y-1">
+                <span class="text-[9px] uppercase tracking-widest text-gold font-bold">Iluminador</span>
+                <h3 class="text-[#111111] dark:text-neutral-200 text-xs sm:text-[13px] font-black uppercase tracking-wider line-clamp-1 group-hover:text-gold">Diamond Glow</h3>
+                <p class="text-gold text-sm font-serif font-bold">$42.00</p>
+              </div>
+            </div>
+
+            <!-- Velvet Luxe Foundation Box -->
+            <div onclick="openProductDetail(1)" class="bg-white dark:bg-neutral-900 border border-gold/10 hover:border-gold p-5 rounded-none flex flex-col justify-between group cursor-pointer transition-all duration-300">
+              <div class="aspect-square bg-gray-50 dark:bg-neutral-800 mb-4 overflow-hidden relative border border-gray-100 dark:border-neutral-800">
+                <img src="https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?auto=format&fit=crop&q=80&w=400" alt="Velvet Luxe" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              </div>
+              <div class="space-y-1">
+                <span class="text-[9px] uppercase tracking-widest text-gold font-bold">Base Líquida</span>
+                <h3 class="text-[#111111] dark:text-neutral-200 text-xs sm:text-[13px] font-black uppercase tracking-wider line-clamp-1 group-hover:text-gold">Velvet Luxe</h3>
+                <p class="text-gold text-sm font-serif font-bold">$55.00</p>
+              </div>
+            </div>
+
+            <!-- Cruelty Free / Premium badge statement row -->
+            <div class="col-span-1 sm:col-span-2 bg-[#111111] border border-gold/20 p-6 flex flex-col justify-between mt-auto">
+              <div class="flex justify-between items-center text-center">
+                 <div class="flex-1 border-r border-gold/15 px-2">
+                   <p class="text-[10px] text-gold uppercase font-extrabold tracking-[0.1em] mb-1">Calidad</p>
+                   <p class="text-xs text-white font-medium">Premium</p>
+                 </div>
+                 <div class="flex-1 border-r border-gold/15 px-2">
+                   <p class="text-[10px] text-gold uppercase font-extrabold tracking-[0.1em] mb-1">Envío</p>
+                   <p class="text-xs text-white font-medium">Seguro</p>
+                 </div>
+                 <div class="flex-1 px-2">
+                   <p class="text-[10px] text-gold uppercase font-extrabold tracking-[0.1em] mb-1">Pago</p>
+                   <p class="text-xs text-white font-medium">Encriptado</p>
+                 </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gold/10 flex justify-between items-center">
+                <p class="text-neutral-400 text-[10px] uppercase tracking-[0.25em] italic">Descubre tu Brillo</p>
+                <i data-lucide="sparkles" class="w-4 h-4 text-gold"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Premium Bento Grid Categories Section -->
+    <section class="py-24 max-w-7xl mx-auto px-6 md:px-10">
+      <div class="text-center mb-16">
+        <span class="text-[11px] text-gold uppercase tracking-[0.45em] font-extrabold block mb-3">
+          Inspiración Pura
+        </span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-black tracking-tighter text-charcoal dark:text-white uppercase leading-none">
+          Categorías Exclusivas
+        </h2>
+        <div class="w-16 h-[1.5px] bg-gold mx-auto mt-5 opacity-80" />
+      </div>
+
+      <!-- Grid layout with 6 high contrast structural boxes -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+        <!-- Categories definition array -->
+        <div onclick="selectCategoryTag('bases')" class="category-bento-card group relative overflow-hidden aspect-[4/5] rounded-none cursor-pointer border border-gold/20 dark:border-neutral-800 transition-all duration-300 hover:border-gold hover:shadow-lg">
+          <div class="absolute inset-0 bg-cover bg-center brightness-95 group-hover:scale-105 transition-transform duration-700" style="background-image: url('https://images.unsplash.com/photo-1599733589046-10c005739ef0?auto=format&fit=crop&q=80&w=350');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-col justify-end text-white">
+            <span class="text-[9px] uppercase tracking-[0.20em] text-gold font-bold mb-1">Ver Colección</span>
+            <h3 class="font-serif text-sm font-bold tracking-wide group-hover:text-gold transition-colors duration-200">Bases & Polvos</h3>
+          </div>
+        </div>
+
+        <div onclick="selectCategoryTag('labiales')" class="category-bento-card group relative overflow-hidden aspect-[4/5] rounded-none cursor-pointer border border-gold/20 dark:border-neutral-800 transition-all duration-300 hover:border-gold hover:shadow-lg">
+          <div class="absolute inset-0 bg-cover bg-center brightness-95 group-hover:scale-105 transition-transform duration-700" style="background-image: url('https://images.unsplash.com/photo-1586776977607-310e9c725c37?auto=format&fit=crop&q=80&w=350');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-col justify-end text-white">
+            <span class="text-[9px] uppercase tracking-[0.20em] text-gold font-bold mb-1">Ver Colección</span>
+            <h3 class="font-serif text-sm font-bold tracking-wide group-hover:text-gold transition-colors duration-200">Labiales Satinados</h3>
+          </div>
+        </div>
+
+        <div onclick="selectCategoryTag('iluminadores')" class="category-bento-card group relative overflow-hidden aspect-[4/5] rounded-none cursor-pointer border border-gold/20 dark:border-neutral-800 transition-all duration-300 hover:border-gold hover:shadow-lg">
+          <div class="absolute inset-0 bg-cover bg-center brightness-95 group-hover:scale-105 transition-transform duration-700" style="background-image: url('https://images.unsplash.com/photo-1522338223662-4217316715b9?auto=format&fit=crop&q=80&w=350');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-col justify-end text-white">
+            <span class="text-[9px] uppercase tracking-[0.20em] text-gold font-bold mb-1">Ver Colección</span>
+            <h3 class="font-serif text-sm font-bold tracking-wide group-hover:text-gold transition-colors duration-200">Iluminadores</h3>
+          </div>
+        </div>
+
+        <div onclick="selectCategoryTag('sombras')" class="category-bento-card group relative overflow-hidden aspect-[4/5] rounded-none cursor-pointer border border-gold/20 dark:border-neutral-800 transition-all duration-300 hover:border-gold hover:shadow-lg">
+          <div class="absolute inset-0 bg-cover bg-center brightness-95 group-hover:scale-105 transition-transform duration-700" style="background-image: url('https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&q=80&w=350');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-col justify-end text-white">
+            <span class="text-[9px] uppercase tracking-[0.20em] text-gold font-bold mb-1">Ver Colección</span>
+            <h3 class="font-serif text-sm font-bold tracking-wide group-hover:text-gold transition-colors duration-200">Sombras Ojos</h3>
+          </div>
+        </div>
+
+        <div onclick="selectCategoryTag('rubores')" class="category-bento-card group relative overflow-hidden aspect-[4/5] rounded-none cursor-pointer border border-gold/20 dark:border-neutral-800 transition-all duration-300 hover:border-gold hover:shadow-lg">
+          <div class="absolute inset-0 bg-cover bg-center brightness-95 group-hover:scale-105 transition-transform duration-700" style="background-image: url('https://images.unsplash.com/photo-1631730359575-38e4755d772b?auto=format&fit=crop&q=80&w=350');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-col justify-end text-white">
+            <span class="text-[9px] uppercase tracking-[0.20em] text-gold font-bold mb-1">Ver Colección</span>
+            <h3 class="font-serif text-sm font-bold tracking-wide group-hover:text-gold transition-colors duration-200">Rubores</h3>
+          </div>
+        </div>
+
+        <div onclick="selectCategoryTag('kits')" class="category-bento-card group relative overflow-hidden aspect-[4/5] rounded-none cursor-pointer border border-gold/20 dark:border-neutral-800 transition-all duration-300 hover:border-gold hover:shadow-lg">
+          <div class="absolute inset-0 bg-cover bg-center brightness-95 group-hover:scale-105 transition-transform duration-700" style="background-image: url('https://images.unsplash.com/photo-1522337581518-1037d7a77e96?auto=format&fit=crop&q=80&w=350');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-col justify-end text-white">
+            <span class="text-[9px] uppercase tracking-[0.20em] text-gold font-bold mb-1">Ver Colección</span>
+            <h3 class="font-serif text-sm font-bold tracking-wide group-hover:text-gold transition-colors duration-200">Kits de Lujo</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Dynamic Products Catalog with Live Filters & Search Matching -->
+    <section id="productos" class="py-24 max-w-7xl mx-auto px-6 md:px-10 border-t border-gold/15 scroll-mt-24">
+      <div class="text-center mb-16">
+        <span class="text-[11px] text-gold uppercase tracking-[0.45em] font-extrabold block mb-3">Nuestra Esencia</span>
+        <h2 id="catalogo" class="font-serif text-3xl sm:text-5xl font-black tracking-tighter text-charcoal dark:text-white uppercase leading-none">Nuestros Best Sellers</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto mt-4 font-normal tracking-wide leading-relaxed">
+          Fórmulas enriquecidas orgánicamente que se funden de manera imperceptible sobre tu piel brindando un brillo de alfombra roja.
+        </p>
+        <div class="w-16 h-[1.5px] bg-gold mx-auto mt-5 opacity-80" />
+      </div>
+
+      <!-- Interactive filter buttons row -->
+      <div id="filter-buttons-wrapper" class="flex flex-wrap items-center justify-center gap-3 mb-10">
+        <button onclick="selectCategoryTag('all')" data-tag="all" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-gold text-black border-gold shadow-md">Ver Todo</button>
+        <button onclick="selectCategoryTag('bases')" data-tag="bases" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20">Bases & Polvos</button>
+        <button onclick="selectCategoryTag('labiales')" data-tag="labiales" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20">Labiales</button>
+        <button onclick="selectCategoryTag('iluminadores')" data-tag="iluminadores" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20">Iluminadores</button>
+        <button onclick="selectCategoryTag('sombras')" data-tag="sombras" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20">Sombras</button>
+        <button onclick="selectCategoryTag('rubores')" data-tag="rubores" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20">Rubores</button>
+        <button onclick="selectCategoryTag('kits')" data-tag="kits" class="filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20">Kits Exclusivos</button>
+      </div>
+
+      <!-- Active search query badge feedback UI -->
+      <div id="search-feedback-badge" class="justify-center items-center gap-3 mb-6 hidden">
+        <span class="text-xs font-semibold text-gray-500">Filtrado por búsqueda:</span>
+        <div class="bg-gold/10 text-gold border border-gold/30 px-3 py-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+          <span id="search-badge-text">query</span>
+          <button onclick="clearLiveSearchQuery()" class="hover:text-black dark:hover:text-white">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output Product Grid -->
+      <div id="catalog-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Renders dynamically with JavaScript -->
+      </div>
+
+      <!-- Fallback message for empty searches -->
+      <div id="catalog-empty-state" class="text-center py-16 hidden">
+         <i data-lucide="help-circle" class="w-12 h-12 text-gold/40 mx-auto mb-4"></i>
+         <h3 class="font-serif text-lg font-bold text-charcoal dark:text-white">No encontramos productos cooncentes</h3>
+         <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Prueba limpiando tu buscador o ajustando las categorías seleccionadas arriba.</p>
+         <button onclick="resetAllFilters()" class="mt-6 px-6 py-2.5 bg-gold text-black text-xs font-black uppercase tracking-wider">Reiniciar Colecciones</button>
+      </div>
+    </section>
+
+    <!-- 4. Luxury Promotional Showcase Banner & Bento Collage -->
+    <section id="colecciones" class="py-24 bg-[#111111] text-white relative overflow-hidden border-y border-gold/20">
+      <div class="absolute inset-0 opacity-[0.25] mix-blend-overlay z-0" style="background-image: url('https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&q=80&w=1920'); background-size: cover; background-position: center;"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div class="space-y-6">
+          <span class="text-[11px] text-gold uppercase tracking-[0.45em] font-extrabold block">Lanzamiento Especial</span>
+          <h2 class="font-serif text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter leading-none text-white uppercase">Colección Glamour Esencial 2026</h2>
+          <p class="text-sm text-gray-300 font-light tracking-wide leading-relaxed max-w-lg">
+            Presentamos un cofre de edición de autor que reúne las fórmulas definitivas más deseadas de J & M. Glows Cosmetics. Ideal para obsequiar a esa presencia distinguida o para regalarte a ti misma el halo estelar que esculpe cada una de tus facciones.
+          </p>
+
+          <div class="grid grid-cols-2 gap-6 pt-4 text-xs font-semibold tracking-[0.15em] uppercase text-gold">
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 border border-gold/45 flex items-center justify-center text-gold bg-black/60">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+              </div>
+              <span class="text-white">Edición Exclusiva</span>
+            </div>
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 border border-gold/45 flex items-center justify-center text-gold bg-black/60">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <span class="text-white">Fórmula de Cuarzo</span>
+            </div>
+          </div>
+
+          <div class="pt-6">
+            <button onclick="selectCategoryTag('kits'); document.getElementById('productos').scrollIntoView({behavior: 'smooth'})" class="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-gold hover:bg-white text-black text-xs uppercase tracking-[0.25em] font-black transition-all duration-300 cursor-pointer shadow-lg">
+              <span>Explorar Colección de Lujo</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Luxury layout and static note -->
+        <div class="relative aspect-[4/3] overflow-hidden hidden lg:block border border-gold/35 shadow-2xl">
+          <img src="https://images.unsplash.com/photo-1599733589046-10c005739ef0?auto=format&fit=crop&q=80&w=900" alt="Editorial Colección" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-charcoal/25"></div>
+          <div class="absolute bottom-6 left-6 right-6 p-5 bg-charcoal/90 block backdrop-blur-md border border-gold/25">
+            <span class="text-[10px] uppercase tracking-[0.2em] text-gold block font-bold mb-1.5">La Muestra del Creador</span>
+            <p class="font-serif text-sm text-neutral-200 font-medium italic">
+              "La luz es el contorno que esculpe el alma de tu delicada presencia."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Testimonials sliding carousel -->
+    <section class="relative py-24 bg-luxe-cream dark:bg-luxe-gray/40 border-y border-gold/15 overflow-hidden">
+      <!-- Decorative Blur Circles -->
+      <div class="absolute top-0 left-0 w-32 h-32 bg-gold/10 dark:bg-gold/5 blur-3xl pointer-events-none" />
+      <div class="absolute right-0 bottom-0 w-32 h-32 bg-gold/10 dark:bg-gold/5 blur-3xl pointer-events-none" />
+
+      <div class="max-w-4xl mx-auto px-6 text-center">
+        <div class="text-gold flex justify-center space-x-1 mb-4 select-none">
+          <i data-lucide="sparkles" class="w-5 h-5 opacity-90"></i>
+        </div>
+
+        <h2 class="font-serif text-3xl sm:text-5xl font-black text-charcoal dark:text-white tracking-tighter uppercase leading-none">Opiniones Reales</h2>
+        <p class="text-[11px] uppercase tracking-[0.45em] text-gold font-extrabold mb-12 block mt-3">Lo que dicen nuestras distinguidas clientas</p>
+
+        <!-- Dynamic Carousel Body -->
+        <div class="relative min-h-[190px] flex items-center justify-center overflow-hidden">
+          <div id="testimonials-box" class="transition-all duration-500 transform opacity-100 scale-100">
+            <!-- Rendered dynamically with JavaScript -->
+          </div>
+        </div>
+
+        <!-- Carousel navigation triggers -->
+        <div class="flex items-center justify-center space-x-6 mt-10">
+          <button onclick="slideTestimonialPrev()" class="p-2.5 border border-gold/30 hover:border-gold text-charcoal dark:text-white hover:bg-gold hover:text-black rounded-none transition-all duration-200 cursor-pointer" aria-label="Opinión anterior">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Sharpe rectangular index dashes indicator -->
+          <div id="testimonial-dots" class="flex items-center space-x-2">
+            <!-- Rendered with JavaScript -->
+          </div>
+
+          <button onclick="slideTestimonialNext()" class="p-2.5 border border-gold/30 hover:border-gold text-charcoal dark:text-white hover:bg-gold hover:text-black rounded-none transition-all duration-200 cursor-pointer" aria-label="Opinión siguiente">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Our Quality Benefits commitments Grid -->
+    <section class="py-24 max-w-7xl mx-auto px-6 md:px-10 text-center">
+      <div class="text-center mb-16">
+        <span class="text-[11px] text-gold uppercase tracking-[0.45em] font-extrabold block mb-3">Nuestro Compromiso</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-black tracking-tighter text-charcoal dark:text-white uppercase leading-none">Beneficios Exclusivos</h2>
+        <div class="w-16 h-[1.5px] bg-gold mx-auto mt-5 opacity-80" />
+      </div>
+
+      <!-- structural layout grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6">
+        <div class="group bg-white dark:bg-luxe-gray border border-gold/20 p-8 rounded-none hover:border-gold hover:shadow-lg transition-all duration-350 flex flex-col items-center">
+          <i data-lucide="award" class="w-7 h-7 text-gold mb-4 group-hover:scale-110 transition-transform duration-300"></i>
+          <h3 class="font-serif text-[13px] font-bold uppercase tracking-wider text-charcoal dark:text-white mb-2 group-hover:text-gold transition-colors">Calidad Premium</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-light leading-relaxed">Ingredientes orgánicos certificados dermatológicamente probados y libres de crueldad animal.</p>
+        </div>
+
+        <div class="group bg-white dark:bg-luxe-gray border border-gold/20 p-8 rounded-none hover:border-gold hover:shadow-lg transition-all duration-350 flex flex-col items-center">
+          <i data-lucide="truck" class="w-7 h-7 text-gold mb-4 group-hover:scale-110 transition-transform duration-300"></i>
+          <h3 class="font-serif text-[13px] font-bold uppercase tracking-wider text-charcoal dark:text-white mb-2 group-hover:text-gold transition-colors">Envíos Seguros</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-light leading-relaxed">Cobertura internacional exprés con empaque de lujo térmico para salvaguardar tus cosméticos.</p>
+        </div>
+
+        <div class="group bg-white dark:bg-luxe-gray border border-gold/20 p-8 rounded-none hover:border-gold hover:shadow-lg transition-all duration-350 flex flex-col items-center">
+          <i data-lucide="shield-check" class="w-7 h-7 text-gold mb-4 group-hover:scale-110 transition-transform duration-300"></i>
+          <h3 class="font-serif text-[13px] font-bold uppercase tracking-wider text-charcoal dark:text-white mb-2 group-hover:text-gold transition-colors">Pago Seguro</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-light leading-relaxed">Garantizamos encriptación SSL avanzada y pasarelas de pago certificadas de alta confianza.</p>
+        </div>
+
+        <div class="group bg-white dark:bg-luxe-gray border border-gold/20 p-8 rounded-none hover:border-gold hover:shadow-lg transition-all duration-350 flex flex-col items-center">
+          <i data-lucide="sparkles" class="w-7 h-7 text-gold mb-4 group-hover:scale-110 transition-transform duration-300"></i>
+          <h3 class="font-serif text-[13px] font-bold uppercase tracking-wider text-charcoal dark:text-white mb-2 group-hover:text-gold transition-colors">Productos Originales</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-light leading-relaxed">Autenticidad 100% garantizada de fábrica directa marcados con número de serie único.</p>
+        </div>
+
+        <div class="group bg-white dark:bg-luxe-gray border border-gold/20 p-8 rounded-none hover:border-gold hover:shadow-lg transition-all duration-350 flex flex-col items-center">
+          <i data-lucide="user-check" class="w-7 h-7 text-gold mb-4 group-hover:scale-110 transition-transform duration-300"></i>
+          <h3 class="font-serif text-[13px] font-bold uppercase tracking-wider text-charcoal dark:text-white mb-2 group-hover:text-gold transition-colors">Atención VIP</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-light leading-relaxed">Acceso instantáneo a consultores de belleza personalizados las 24 horas del día.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Glassmorphic Elite VIP newsletter subscription card -->
+    <section class="py-24 bg-[#111111] text-white relative overflow-hidden border-t border-gold/15">
+      <div class="absolute inset-0 opacity-[0.12] z-0" style="background-image: url('https://images.unsplash.com/photo-1522338223662-4217316715b9?auto=format&fit=crop&q=80&w=1920'); background-size: cover; background-position: center;"></div>
+
+      <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+        <!-- Main box body container -->
+        <div class="glass-panel p-8 sm:p-12 md:p-16 rounded-none border border-gold/25 max-w-3xl mx-auto shadow-2xl relative">
+          
+          <div class="absolute -top-6 left-1/2 -translate-y-1/2 bg-gold text-[#111111] p-3 rounded-none border-4 border-charcoal">
+            <i data-lucide="sparkles" class="w-5 h-5 text-black"></i>
+          </div>
+
+          <!-- Active form box state -->
+          <div id="newsletter-form-box" class="space-y-6">
+            <h2 class="font-serif text-4xl sm:text-5xl font-black tracking-tighter mt-2 mb-4 uppercase leading-none">
+              Únete al <br/> <span class="text-gold italic font-light">Club de Brillo</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-300 font-light max-w-lg mx-auto tracking-wide leading-relaxed mb-8">
+              Suscríbete ahora para recibir invitaciones prioritarias a preventas exclusivas, consejos con maquilladores VIP y descuentos de un 15% en tu primer pedido.
+            </p>
+
+            <form onsubmit="handleNewsletterSubmit(event)" class="space-y-4 max-w-md mx-auto">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input
+                  id="newsletter-name"
+                  type="text"
+                  placeholder="Tu Nombre de Lujo"
+                  class="w-full text-xs font-medium uppercase tracking-[0.2em] bg-white/5 border border-white/20 focus:border-gold py-3.5 px-4 outline-none text-white placeholder-gray-500 rounded-none transition-colors duration-200"
+                  required
+                />
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  placeholder="Tu Correo Electrónico"
+                  class="w-full text-xs font-medium uppercase tracking-[0.2em] bg-white/5 border border-white/20 focus:border-gold py-3.5 px-4 outline-none text-white placeholder-gray-500 rounded-none transition-colors duration-200"
+                  required
+                />
+              </div>
+
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-gold hover:bg-white text-black text-xs uppercase tracking-[0.25em] font-black rounded-none transition-all duration-300 cursor-pointer shadow-lg">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                Suscripción de Lujo
+              </button>
+            </form>
+          </div>
+
+          <!-- Successful response state container -->
+          <div id="newsletter-success-box" class="py-6 flex flex-col items-center hidden">
+            <i data-lucide="check-circle-2" class="w-16 h-16 text-gold mb-6 animate-bounce"></i>
+            <h2 class="font-serif text-3xl sm:text-5xl font-black tracking-tighter mb-3 uppercase leading-none">¡Bienvenida al Círculo Elite!</h2>
+            <p class="text-xs text-gold uppercase tracking-[0.25em] font-black mb-4">J & M. Glows Cosmetics</p>
+            <p class="text-sm text-gray-300 font-light max-w-md mx-auto leading-relaxed">
+              Te hemos enviado un correo exclusivo de confirmación. Tu código personalizado de 15% de bienvenida estará disponible en tu bandeja de entrada en unos instantes.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. About section "Nosotros" -->
+    <section id="nosotros" class="py-24 max-w-7xl mx-auto px-6 md:px-10 border-t border-gold/15 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        
+        <!-- Large high fashion image frame -->
+        <div class="relative aspect-video lg:aspect-square bg-[#FCF8F8] dark:bg-neutral-900 rounded-none overflow-hidden border border-gold/20 shadow-md">
+          <img src="https://images.unsplash.com/photo-1522338223662-4217316715b9?auto=format&fit=crop&q=80&w=900" alt="Nosotros J & M. Glows Cosmetics" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-charcoal/40 to-transparent" />
+        </div>
+
+        <!-- split text info -->
+        <div class="space-y-6">
+          <span class="text-[11px] text-gold uppercase tracking-[0.45em] font-extrabold block">Artesanos de la Belleza</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-black tracking-tighter text-charcoal dark:text-white uppercase leading-none">Acerca de J & M. Glows</h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400 font-normal tracking-wide leading-relaxed">
+            Establecida en 2024 con la ambición de fusionar la alta costura parisina con la pureza biológica. En J & M. Glows, rechazamos las fórmulas genéricas masivas en favor de pequeños lotes artesanales refinados meticulosamente.
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 font-normal tracking-wide leading-relaxed">
+            Cada labial, polvo translúcido e iluminador contiene extractos florales certificados e infusión peptídica nutritiva. Es el tributo definitivo para que realces el halo de sofisticación estelar que siempre te acompaña.
+          </p>
+
+          <div class="pt-4 flex items-center space-x-6 border-t border-gold/15">
+            <div>
+              <span class="font-serif text-2xl sm:text-3xl font-extrabold text-gold">100%</span>
+              <span class="text-[10px] text-gray-400 dark:text-gray-400 uppercase tracking-widest block font-bold mt-1">Libre de crueldad</span>
+            </div>
+            <div>
+              <span class="font-serif text-2xl sm:text-3xl font-extrabold text-gold">0%</span>
+              <span class="text-[10px] text-gray-400 dark:text-gray-400 uppercase tracking-widest block font-bold mt-1">Químicos Tóxicos</span>
+            </div>
+            <div class="h-8 w-[1px] bg-gold/30" />
+            <div>
+              <span class="font-serif text-2xl sm:text-3xl font-extrabold text-gold">VIP</span>
+              <span class="text-[10px] text-gray-400 dark:text-gray-400 uppercase tracking-widest block font-bold mt-1">Alta Costura</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 9. Contact Concierge block details -->
+    <section id="contacto" class="py-24 bg-luxe-cream dark:bg-luxe-gray/40 border-t border-gold/15 scroll-mt-24">
+      <div class="max-w-7xl mx-auto px-6 md:px-10">
+        <div class="text-center mb-16">
+          <span class="text-[11px] text-gold uppercase tracking-[0.45em] font-extrabold block mb-3">Conversar</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-black tracking-tighter text-charcoal dark:text-white uppercase leading-none">Atención Particular VIP</h2>
+          <div class="w-16 h-[1.5px] bg-gold mx-auto mt-5 opacity-80" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Atelier map card -->
+          <div class="bg-white dark:bg-neutral-900 p-8 border border-gold/20 rounded-none flex flex-col items-center text-center hover:border-gold transition-all duration-300">
+            <div class="w-12 h-12 rounded-none border border-gold/40 flex items-center justify-center text-gold mb-5 bg-charcoal/5">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif text-sm font-bold text-charcoal dark:text-white uppercase tracking-[0.14em] mb-2.5">Atelier Principal</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
+              Avenida de la Reforma 405 • Ciudad de México, MX
+            </p>
+          </div>
+
+          <!-- Email inquiries VIP -->
+          <div class="bg-white dark:bg-neutral-900 p-8 border border-gold/20 rounded-none flex flex-col items-center text-center hover:border-gold transition-all duration-300">
+            <div class="w-12 h-12 rounded-none border border-gold/40 flex items-center justify-center text-gold mb-5 bg-charcoal/5">
+              <i data-lucide="mail" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif text-sm font-bold text-charcoal dark:text-white uppercase tracking-[0.14em] mb-2.5">Consultas Especiales</h3>
+            <p class="text-sm text-gold font-bold tracking-wide leading-relaxed">
+              boutique@jmglows.com
+            </p>
+            <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-1.5 font-semibold">
+              Garantizamos respuesta VIP en menos de 2 horas hábiles.
+            </p>
+          </div>
+
+          <!-- Schedule Concierge hours -->
+          <div class="bg-white dark:bg-neutral-900 p-8 border border-gold/20 rounded-none flex flex-col items-center text-center hover:border-gold transition-all duration-300">
+            <div class="w-12 h-12 rounded-none border border-gold/40 flex items-center justify-center text-gold mb-5 bg-charcoal/5">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif text-sm font-bold text-charcoal dark:text-white uppercase tracking-[0.14em] mb-2.5">Horario Concierge</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
+              Lunes a Sábado: 09:00 - 20:00
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold mt-0.5 animate-pulse">
+              Domingos: Cerrado
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Footer Section with Newsletter subscriber and VIP social links -->
+    <footer id="main-footer" class="bg-[#111111] text-white border-t border-gold/20 py-16 px-6 md:px-12">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-8">
+        <!-- Brand/Club indicators -->
+        <div class="space-y-4 text-center lg:text-left shrink-0">
+          <div class="flex items-center gap-3 justify-center lg:justify-start">
+            <span class="w-2.5 h-2.5 rounded-full bg-gold animate-ping"></span>
+            <span class="text-xs font-black tracking-[0.25em] uppercase text-white">Club Glows VIP</span>
+          </div>
+          <p class="text-xs text-gray-400 max-w-xs font-light">Forma parte de la logia de estética de autor más prestigiosa.</p>
+          
+          <!-- Social icons grid -->
+          <div class="flex gap-4 items-center justify-center lg:justify-start pt-2 text-gray-400">
+            <a href="#" class="hover:text-gold transition-colors duration-200"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+            <a href="#" class="hover:text-gold transition-colors duration-200"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+            <a href="#" class="hover:text-gold transition-colors duration-200"><i data-lucide="sparkles" class="w-5 h-5"></i></a>
+          </div>
+        </div>
+
+        <!-- Shortcut newsletter signup -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md">
+          <div class="text-center sm:text-right shrink-0">
+            <span class="text-[9px] text-gray-500 uppercase tracking-widest font-black block">Suscripción Newsletter</span>
+            <span class="text-[11px] text-white font-medium">Únete a nuestra lista exclusiva</span>
+          </div>
+          <div class="flex w-full">
+            <input id="footer-newsletter-input" type="email" placeholder="email@beauty.com" class="bg-white/5 border border-white/10 px-4 py-2 text-xs w-full max-w-xs outline-none focus:border-gold text-white placeholder-gray-500 rounded-none">
+            <button onclick="handleFooterNewsletterSubmit()" class="bg-gold text-black px-4 py-2 text-[10px] font-black uppercase tracking-widest hover:bg-white transition-colors">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto pt-10 mt-10 border-t border-white/5 text-center text-[10px] text-gray-500 tracking-wider">
+        <p>&copy; 2026 J & M. Glows Cosmetics. Coded with extreme luxury. Todos los derechos reservados.</p>
+      </div>
+    </footer>
+
+    <!-- INTERACTIVE FLOATING CART DRAWER CONTAINER -->
+    <div id="cart-drawer-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0 pointer-events-none">
+      <div id="cart-drawer-panel" class="fixed top-0 right-0 h-full w-full max-w-sm sm:max-w-md bg-white dark:bg-luxe-gray border-l border-gold/25 shadow-2.5xl transform translate-x-full transition-transform duration-350 flex flex-col justify-between z-50">
+        
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-gold/15 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-gold"></i>
+            <h3 class="font-serif text-lg font-black tracking-tight dark:text-white uppercase select-none">Bolsa de Lujo (<span id="cart-header-count">0</span>)</h3>
+          </div>
+          <button id="cart-close-btn" class="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 group rounded-xs cursor-pointer transition-colors" aria-label="Cerrar Carrito">
+            <i data-lucide="x" class="w-5 h-5 group-hover:rotate-90 transition-transform duration-200"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Products List (scrollable) -->
+        <div id="cart-items-wrapper" class="flex-grow overflow-y-auto p-6 space-y-5 scrollbar-hide">
+          <!-- Renders dynamically through JavaScript -->
+        </div>
+
+        <!-- Drawer empty state warning -->
+        <div id="cart-drawer-empty-warning" class="hidden flex-grow flex flex-col items-center justify-center p-6 text-center text-gray-500">
+          <i data-lucide="shopping-bag" class="w-12 h-12 text-gold/30 mb-4 animate-bounce"></i>
+          <p class="text-sm font-bold dark:text-white">Tu bolsa de compra se encuentra vacía</p>
+          <p class="text-xs text-gray-400 mt-1 max-w-xs leading-relaxed">¿Por qué no agregas un Diamond Glow o Velvet Luxe Foundation para iniciar tu look estelar?</p>
+          <button id="cart-continue-buying" class="mt-6 px-6 py-2.5 bg-neutral-900 dark:bg-gold dark:text-black text-white text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-gold hover:text-black dark:hover:bg-white transition-all duration-300">Explorar Boutique</button>
+        </div>
+
+        <!-- Drawer Footer Calculations -->
+        <div id="cart-drawer-footer" class="p-6 border-t border-gold/15 bg-neutral-50 dark:bg-[#151515] space-y-4">
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-semibold text-gray-500">
+              <span>Subtotal estimado</span>
+              <span id="cart-subtotal-calc">$0.00</span>
+            </div>
+            <div class="flex justify-between text-xs font-semibold text-gray-200">
+              <span class="text-gold uppercase tracking-wider font-extrabold text-[10px]">Envío Exprés VIP</span>
+              <span class="text-emerald-500 uppercase tracking-widest font-black text-[10px]">Gratis</span>
+            </div>
+            <div class="h-[1px] bg-gold/10 pt-1"></div>
+            <div class="flex justify-between items-end">
+              <span class="font-serif text-base font-bold dark:text-white uppercase select-none">Total Neto</span>
+              <span id="cart-total-calc" class="font-serif text-2xl font-black text-gold">$0.00</span>
+            </div>
+          </div>
+
+          <button onclick="handlePlaceOrderSimulation()" class="w-full inline-flex items-center justify-center gap-3 px-8 py-4.5 bg-gold hover:bg-neutral-900 hover:text-white text-black text-xs uppercase tracking-[0.25em] font-black rounded-none shadow-xl cursor-pointer transition-all duration-300 select-none">
+            <span>Finalizar Pedido</span>
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT DETAIL QUICK ACCESS MODAL DIALOG POPUP -->
+    <div id="detail-modal-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-opacity duration-300">
+      <div id="detail-modal-card" class="bg-white dark:bg-luxe-gray border border-gold/30 rounded-none max-w-4xl w-full max-h-[90vh] overflow-y-auto transform scale-95 transition-all duration-300 flex flex-col pointer-events-auto relative shadow-2.5xl scrollbar-hide">
+        <!-- Close overlay trigger Button -->
+        <button onclick="closeProductDetailModal()" class="absolute top-4 right-4 z-10 p-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-gold rounded-full transition-colors cursor-pointer" aria-label="Cerrar modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Dynamic Modal Split Content Body -->
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <!-- Left Image zoom viewport -->
+          <div class="relative bg-[#FCF8F8] dark:bg-neutral-950 aspect-square md:aspect-auto md:min-h-[440px] flex items-center justify-center overflow-hidden border-b md:border-b-0 md:border-r border-gold/10">
+            <span id="modal-best-seller-ribbon" class="absolute top-4 left-4 z-10 bg-gold text-[#111111] text-[9px] uppercase tracking-[0.2em] font-bold px-3.5 py-1.5 rounded-none hidden">Best Seller</span>
+            <img id="modal-product-img" src="" alt="Cargando producto" class="w-full h-full object-cover">
+          </div>
+
+          <!-- Right textual details panel -->
+          <div class="p-8 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <!-- Category badge and title -->
+              <div class="space-y-1">
+                <span id="modal-product-category" class="text-[10px] text-gold uppercase tracking-[0.25em] font-black block">CREMA</span>
+                <h2 id="modal-product-name" class="font-serif text-2xl sm:text-3xl font-black text-charcoal dark:text-white uppercase leading-none">Diamond Glow</h2>
+                <span id="modal-product-volume" class="text-[10px] text-neutral-400 dark:text-neutral-500 block">Volumen: 10ml</span>
+              </div>
+
+              <!-- Rating block -->
+              <div class="flex items-center space-x-1 pt-1 border-b border-gold/10 pb-3">
+                <div id="modal-product-stars" class="flex items-center text-gold">
+                  <!-- Renders dynamic stars -->
+                </div>
+                <span id="modal-product-rating-num" class="text-[10px] text-gray-500 font-bold ml-1.5">(5.0)</span>
+              </div>
+
+              <!-- Real price indicator -->
+              <div id="modal-product-price" class="font-serif text-3xl font-black text-gold">$0.00</div>
+
+              <!-- Product descriptive prose -->
+              <p id="modal-product-description" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed font-normal">
+                Cargando descripción...
+              </p>
+
+              <!-- Luxury specifications check list -->
+              <div class="space-y-2 pt-2">
+                <h4 class="text-[10px] uppercase tracking-wider text-charcoal dark:text-neutral-200 font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold"></i> Características exclusivas
+                </h4>
+                <ul id="modal-product-features" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                  <!-- Renders dynamically -->
+                </ul>
+              </div>
+
+              <!-- Botanical list ingredients dropdown -->
+              <div class="space-y-1.5 pt-2 border-t border-gold/10">
+                <span class="text-[9px] uppercase tracking-wider text-gray-400 dark:text-gray-500 font-bold block">Ingredientes premium biológicos</span>
+                <p id="modal-product-ingredients" class="text-[10px] text-gray-400 dark:text-gray-400 italic leading-relaxed">
+                  Cargando ingredientes orgánicos...
+                </p>
+              </div>
+            </div>
+
+            <!-- Double structural Checkout CTA buttons -->
+            <div id="modal-action-row" class="pt-4 shrink-0">
+               <!-- Renders add to cart button dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING CHECKOUT COMPLETE SUCCESS SCREEN DIALOG MODAL -->
+    <div id="checkout-modal-backdrop" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-6 opacity-0 pointer-events-none transition-opacity duration-300">
+      <div id="checkout-success-card" class="bg-[#111111] border border-gold rounded-none p-10 max-w-md w-full text-center relative shadow-2.5xl transform scale-95 transition-transform duration-300 text-white">
+        
+        <i data-lucide="check-circle-2" class="w-16 h-16 text-gold mx-auto mb-6 animate-bounce"></i>
+        
+        <span class="text-[10px] text-gold uppercase tracking-[0.3em] font-bold block mb-1">J & M. Glows Cosmetics</span>
+        <h2 class="font-serif text-3xl font-black uppercase tracking-tight text-white mb-4 leading-none">¡Pedido VIP Confirmado!</h2>
+        <div class="w-16 h-[1.5px] bg-gold mx-auto mb-6 opacity-50"></div>
+        
+        <p class="text-xs text-gray-300 leading-relaxed mb-6 font-light">
+          Muchas gracias por tu distinguida compra. Hemos iniciado la preparación meticulosa de tu paquete de alta costura con empaque térmico especial y envío premium gratuito.
+        </p>
+
+        <div class="bg-neutral-900 border border-gold/20 p-4 mb-8 text-neutral-200">
+          <p class="text-[9px] uppercase tracking-wider text-gray-500 font-bold mb-1">Monto de Alta Gama Facturado</p>
+          <p id="checkout-order-total" class="font-serif text-2xl font-black text-gold">$0.00</p>
+        </div>
+
+        <button onclick="closeCheckoutSuccessModal()" class="w-full py-4 bg-gold hover:bg-white text-black text-[11px] font-black uppercase tracking-[0.25em] transition-colors cursor-pointer select-none rounded-none">
+          Cerrar e Iniciar Nueva Compra
+        </button>
+      </div>
+    </div>
+
+    <!-- SLIDING DYNAMIC TOAST NOTIFICATIONS BANNER OUTLINE -->
+    <div id="toast-wrapper-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none">
+      <!-- Toasts pop in here -->
+    </div>
+
+    <!-- BACK TO TOP FLOATING ACTION KEY -->
+    <button id="back-to-top-btn" class="fixed bottom-6 left-6 z-40 bg-gold/90 hover:bg-gold hover:scale-105 text-black p-3.5 shadow-2xl space-y-1 transition-all duration-305 cursor-pointer rounded-none border border-black/10 hover:border-black select-none opacity-0 invisible" aria-label="Volver arriba">
+      <i data-lucide="arrow-up" class="w-4 h-4"></i>
+    </button>
+
+
+
+    <!-- DATABASE DRIVER & COMPREHENSIVE REACTION CLIENT LOGIC SCRIPTS -->
+    <script>
+      // 1. Immutable Real Premium Products Catalogue Array (identical to data.ts)
+      const PRODUCTS = [
+        {
+          id: 1,
+          name: "Velvet Luxe Foundation",
+          price: 55.00,
+          description: "Una base fluida de alta cobertura con acabado mate aterciopelado que sella e hidrata la piel durante 24 horas. Formulado con micropigmentos reflectores de luz y extracto de rosa blanca.",
+          category: "bases",
+          rating: 5,
+          img: "https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "30 ml",
+          features: ["Control de brillo", "Ácido Hialurónico", "Cobertura construible"],
+          ingredients: "Agua purificada, Dimeticona, Extracto de Rosa Galica, Ácido Hialurónico, Dióxido de Titanio, Glicerina orgánica, Tocoferol (Vitamina E).",
+          isBestSeller: true
+        },
+        {
+          id: 2,
+          name: "Diamond Glow Highlighter",
+          price: 42.00,
+          description: "Iluminador sedoso ultraligero que aporta un brillo prismático multidimensional incomparable. Crea un efecto de piel húmeda y jugosa al instante.",
+          category: "iluminadores",
+          rating: 5,
+          img: "https://images.unsplash.com/photo-1522338223662-4217316715b9?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "8 g",
+          features: ["Destellos ultrafinos", "Efecto mojado", "Larga duración hasta 12h"],
+          ingredients: "Mica, Escualeno vegetal, Silicato de magnesio, Extracto de perla natural, Aceite de semilla de Jojoba.",
+          isBestSeller: true
+        },
+        {
+          id: 3,
+          name: "Royal Matte Lipstick",
+          price: 28.00,
+          description: "Labial líquido ultra-saturado que se desliza como seda y se fija en un mate aterciopelado sumamente duradero, sin resecar ni cuartear los labios.",
+          category: "labiales",
+          rating: 4,
+          img: "https://images.unsplash.com/photo-1586776977607-310e9c725c37?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "4.5 ml",
+          features: ["Fórmula hidratante", "No transferible", "Pigmentación extrema"],
+          ingredients: "Isododecano, Manteca de Karité, Aceite de Argán, Sílice, Pigmentos minerales orgánicos, Cera de abeja sintética.",
+          isBestSeller: true
+        },
+        {
+          id: 4,
+          name: "Golden Eyeshadow Palette",
+          price: 65.00,
+          description: "Paleta de sombras de edición limitada inspirada en los atardeceres dorados de la Costa Azul. Contiene 12 tonos espectaculares mate, satinados y metalizados cromados.",
+          category: "sombras",
+          rating: 5,
+          img: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "15 g",
+          features: ["Fórmula cremosa", "Mínimo residuo", "Espejo premium integrado"],
+          ingredients: "Talc, Mica refinada, Aceite de Coco fraccionado, Zinc Estearato, Tocoferol, Extracto de hoja de Romero.",
+          isBestSeller: true
+        },
+        {
+          id: 5,
+          name: "Silk Finish Powder",
+          price: 35.00,
+          description: "Polvo translúcido ultrafino que sella el maquillaje con un filtro de aire desvanecedor. Controla la grasa facial de forma discreta sin blanquear ni reflejar en fotos.",
+          category: "bases",
+          rating: 4,
+          img: "https://images.unsplash.com/photo-1503236123135-083567c91674?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "10 g",
+          features: ["Cero Flashback", "Almidón de maíz modificado", "Filtro difuminador"],
+          ingredients: "Extracto de Bambú, Polvo de Arroz, Almidón purificado, Caolín, Vitamina C liposomal.",
+          isBestSeller: false
+        },
+        {
+          id: 6,
+          name: "Satin Flush Blush",
+          price: 32.00,
+          description: "Rubor híbrido en crema-polvo que ofrece un sutil rubor natural y saludable. Se funde perfectamente sobre la piel dejándola fresca, luminosa y radiante.",
+          category: "rubores",
+          rating: 5,
+          img: "https://images.unsplash.com/photo-1631730359575-38e4755d772b?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "6 g",
+          features: ["Acabado radiante natural", "Difuminación impecable", "Apto para pieles sensibles"],
+          ingredients: "Cera de Candelilla, Triglicérido Caprílico, Sílice, Extracto de caléndula, Tocoferol.",
+          isBestSeller: false
+        },
+        {
+          id: 7,
+          name: "Rose Quartz Shimmer Oil",
+          price: 48.00,
+          description: "Aceite seco corporal y facial con oro rosa de 24k suspendido. Deja un rastro de luz celestial y fragancia de jazmín blanco en toda tu piel.",
+          category: "iluminadores",
+          rating: 5,
+          img: "https://images.unsplash.com/photo-1608248597481-496100c8c836?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "50 ml",
+          features: ["Efecto satinado nutritivo", "Rápida absorción", "Frasco de vidrio de Murano"],
+          ingredients: "Aceite de Camelia, Aceite de Macadamia, Partículas perfumadas de Cuarzo Rosa, Oro coloidal 24k.",
+          isBestSeller: false
+        },
+        {
+          id: 8,
+          name: "Luxury Makeup Artist Kit",
+          price: 180.00,
+          description: "El cofre definitivo de J & M. Glows Cosmetics. Incluye nuestra base Velvet de elección, el Diamond Glow, dos labiales mate, y una brocha angular de cerdas de seda de cachemira.",
+          category: "kits",
+          rating: 5,
+          img: "https://images.unsplash.com/photo-1522337581518-1037d7a77e96?auto=format&fit=crop&q=80&w=600",
+          volumeOrWeight: "5 piezas",
+          features: ["Ahorro del 25%", "Estuche de piel vegana", "Mini paleta complementaria"],
+          ingredients: "Ver lista completa de ingredientes individuales detallados en cada folleto incluido.",
+          isBestSeller: true
+        }
+      ];
+
+      // 2. Testimonials Array
+      const TESTIMONIALS = [
+        {
+          id: 1,
+          stars: 5,
+          comment: "Excelente calidad y presentación indiscutible. El Velvet Foundation deja mi piel sedosa con un acabado radiante que dura todo el día sin resecar.",
+          author: "Elena Rodríguez",
+          date: "Hace 2 días"
+        },
+        {
+          id: 2,
+          stars: 5,
+          comment: "El iluminador Diamond Glow superó con creces mis expectativas. Tiene una textura fina que no acentúa las líneas y brilla de manera espectacular.",
+          author: "Sofía Valenzuela",
+          date: "Hace 1 semana"
+        },
+        {
+          id: 3,
+          stars: 5,
+          comment: "La entrega fue sumamente rápida y el empaque es una verdadera obra de arte. Se nota el esmero y el lujo de la marca en cada detalle.",
+          author: "Isabella Martinez",
+          date: "Hace 3 semanas"
+        },
+        {
+          id: 4,
+          stars: 5,
+          comment: "He reemplazado todas mis paletas por la Golden Eyeshadow Palette. Los tonos son súper cremosos, altamente pigmentados y se difuminan como ensueño.",
+          author: "Victoria de la Garza",
+          date: "Hace 1 mes"
+        }
+      ];
+
+      // 3. Client state storage engines
+      let cart = JSON.parse(localStorage.getItem('jmglows_cart')) || [];
+      let currentCategory = 'all';
+      let currentSearchQuery = '';
+      let currentTestimonialIndex = 0;
+      let isDarkMode = false;
+
+      // Initialize
+      window.addEventListener('DOMContentLoaded', () => {
+        // Render initial catalog products and testifiers
+        renderCatalog();
+        renderTestimonialSlide();
+        updateCartBadgeCount();
+
+        // 4. Navigation scroll listeners
+        const mainNavHeader = document.getElementById('main-navigation');
+        window.addEventListener('scroll', () => {
+          // Sticky header background transition
+          if (window.scrollY > 50) {
+            mainNavHeader.classList.add('bg-white', 'text-neutral-800', 'shadow-md', 'border-b', 'border-gold/15', 'dark:bg-luxe-obsidian', 'dark:text-white', 'py-3');
+            mainNavHeader.classList.remove('bg-transparent', 'text-white', 'py-5');
+            
+            // Toggle white colors logo and tools back
+            document.querySelectorAll('#main-navigation button, .logo a').forEach(el => {
+              el.classList.add('text-neutral-800', 'dark:text-white');
+              el.classList.remove('text-white');
+            });
+          } else {
+            mainNavHeader.classList.add('bg-transparent', 'text-white', 'py-5');
+            mainNavHeader.classList.remove('bg-white', 'text-neutral-800', 'shadow-md', 'border-b', 'border-gold/15', 'dark:bg-luxe-obsidian', 'dark:text-white', 'py-3');
+            
+            document.querySelectorAll('#main-navigation button, .logo a').forEach(el => {
+              el.classList.add('text-white');
+              el.classList.remove('text-neutral-800', 'dark:text-white');
+            });
+          }
+
+          // Back to top floating button visibility
+          const backToTopBtn = document.getElementById('back-to-top-btn');
+          if (window.scrollY > 300) {
+            backToTopBtn.classList.remove('opacity-0', 'invisible');
+            backToTopBtn.classList.add('opacity-100', 'visible');
+          } else {
+            backToTopBtn.classList.add('opacity-0', 'invisible');
+            backToTopBtn.classList.remove('opacity-100', 'visible');
+          }
+        });
+
+        // Search panel click drawer binders
+        const searchToggleBtn = document.getElementById('search-toggle-btn');
+        const searchBarDrawer = document.getElementById('search-bar-drawer');
+        const searchInputField = document.getElementById('search-input-field');
+        const searchCloseBtn = document.getElementById('search-close-btn');
+        const searchClearBtn = document.getElementById('search-clear-btn');
+
+        searchToggleBtn.addEventListener('click', () => {
+          searchBarDrawer.classList.toggle('hidden');
+          if (!searchBarDrawer.classList.contains('hidden')) {
+            searchInputField.focus();
+          }
+        });
+
+        searchCloseBtn.addEventListener('click', () => {
+          searchBarDrawer.classList.add('hidden');
+          searchInputField.value = '';
+          currentSearchQuery = '';
+          searchClearBtn.classList.add('hidden');
+          renderCatalog();
+        });
+
+        searchInputField.addEventListener('input', (e) => {
+          currentSearchQuery = e.target.value.trim();
+          if (currentSearchQuery.length > 0) {
+            searchClearBtn.classList.remove('hidden');
+          } else {
+            searchClearBtn.classList.add('hidden');
+          }
+          renderCatalog();
+        });
+
+        searchClearBtn.addEventListener('click', () => {
+          searchInputField.value = '';
+          currentSearchQuery = '';
+          searchClearBtn.classList.add('hidden');
+          searchInputField.focus();
+          renderCatalog();
+        });
+
+        // Hamburger mobile binder menu toggles
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileNavDrawer = document.getElementById('mobile-navigation-drawer');
+        mobileMenuBtn.addEventListener('click', () => {
+          mobileNavDrawer.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+          link.addEventListener('click', () => {
+            mobileNavDrawer.classList.add('hidden');
+          });
+        });
+
+        // Back to top action trigger
+        document.getElementById('back-to-top-btn').addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Theme Switch system
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+          isDarkMode = !isDarkMode;
+          const root = document.documentElement;
+          if (isDarkMode) {
+            root.classList.add('dark');
+            lucide.createIcons(); // reload icons
+          } else {
+            root.classList.remove('dark');
+          }
+          updateThemeIconState();
+        });
+
+        // Drawer bags bindings
+        const cartToggleBtn = document.getElementById('cart-drawer-btn');
+        const cartCloseBtn = document.getElementById('cart-close-btn');
+        const cartContinueBuying = document.getElementById('cart-continue-buying');
+        const cartBackdrop = document.getElementById('cart-drawer-backdrop');
+        const cartPanel = document.getElementById('cart-drawer-panel');
+
+        const openCart = () => {
+          cartBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+          cartPanel.classList.remove('translate-x-full');
+          renderCartDrawerItems();
+        };
+
+        const closeCart = () => {
+          cartBackdrop.classList.add('opacity-0', 'pointer-events-none');
+          cartPanel.classList.add('translate-x-full');
+        };
+
+        cartToggleBtn.addEventListener('click', openCart);
+        cartCloseBtn.addEventListener('click', closeCart);
+        cartContinueBuying.addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', (e) => {
+          if (e.target === cartBackdrop) closeCart();
+        });
+
+        // Register default icons template compiler
+        lucide.createIcons();
+      });
+
+      // Update Theme Switch Control Button State
+      function updateThemeIconState() {
+        const themeIconContainer = document.getElementById('theme-toggle-btn');
+        if (isDarkMode) {
+          themeIconContainer.innerHTML = `<i data-lucide="sun" class="w-5 h-5 text-gold"></i>`;
+        } else {
+          themeIconContainer.innerHTML = `<i data-lucide="moon" class="w-5 h-5 text-white"></i>`;
+        }
+        lucide.createIcons();
+      }
+
+      // 5. Reactive Products catalog rendering engine
+      function renderCatalog() {
+        const grid = document.getElementById('catalog-products-grid');
+        const emptyState = document.getElementById('catalog-empty-state');
+        const searchFeedback = document.getElementById('search-feedback-badge');
+        const searchFeedbackText = document.getElementById('search-badge-text');
+
+        // Apply filters
+        const filtered = PRODUCTS.filter(p => {
+          const matchesCategory = currentCategory === 'all' || p.category === currentCategory;
+          const matchesSearch = currentSearchQuery === '' || 
+            p.name.toLowerCase().includes(currentSearchQuery.toLowerCase()) ||
+            p.category.toLowerCase().includes(currentSearchQuery.toLowerCase()) ||
+            p.description.toLowerCase().includes(currentSearchQuery.toLowerCase()) ||
+            p.ingredients.toLowerCase().includes(currentSearchQuery.toLowerCase());
+          return matchesCategory && matchesSearch;
+        });
+
+        // Update Search badge status
+        if (currentSearchQuery.length > 0) {
+          searchFeedbackText.textContent = `"${currentSearchQuery}"`;
+          searchFeedback.classList.remove('hidden');
+          searchFeedback.classList.add('flex');
+        } else {
+          searchFeedback.classList.add('hidden');
+          searchFeedback.classList.remove('flex');
+        }
+
+        // Handle empty status
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        } else {
+          emptyState.classList.add('hidden');
+        }
+
+        // Standard card builder loop
+        grid.innerHTML = filtered.map(product => {
+          const starsHTML = Array(5).fill(0).map((_, i) => `
+            <i data-lucide="star" class="w-3.5 h-3.5 ${i < product.rating ? 'fill-gold text-gold' : 'text-neutral-300 dark:text-neutral-700'}"></i>
+          `).join('');
+
+          return `
+            <div class="group relative flex flex-col justify-between overflow-hidden bg-white dark:bg-[#1E1E1E] border border-gold/20 rounded-none p-5 transition-all duration-350 hover:shadow-[0_15px_40px_rgba(212,175,55,0.12)] hover:border-gold hover:-translate-y-1">
+              ${product.isBestSeller ? `
+                <span class="absolute top-4 left-4 z-10 bg-gold text-[#111111] text-[9px] uppercase tracking-[0.2em] font-bold px-3.5 py-1.5 rounded-none">
+                  Best Seller
+                </span>
+              ` : ''}
+
+              <!-- Image view container -->
+              <div class="relative overflow-hidden aspect-square bg-[#FCF8F8] dark:bg-neutral-950 rounded-none mb-4 border border-gray-150 dark:border-neutral-900">
+                <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                
+                <!-- Quick triggers overlay hover hover aspect -->
+                <div class="absolute inset-0 bg-charcoal/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3">
+                  <button onclick="openProductDetail(${product.id})" class="p-3 bg-white hover:bg-gold text-charcoal hover:text-black rounded-none shadow-lg transition-colors duration-200 cursor-pointer" title="Ver detalles">
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                  </button>
+                  <button onclick="addToCartAndToast(${product.id})" class="p-3 bg-white hover:bg-charcoal text-[#D4AF37] hover:text-white rounded-none shadow-lg transition-colors duration-200 cursor-pointer" title="Agregar a la bolsa">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Product specs details -->
+              <div class="flex-grow flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] text-gold uppercase tracking-[0.25em] font-bold block mb-1.5">${product.category}</span>
+                  <h3 onclick="openProductDetail(${product.id})" class="font-serif text-lg font-bold text-charcoal dark:text-white hover:text-gold cursor-pointer transition-colors line-clamp-1">
+                    ${product.name}
+                  </h3>
+                  <span class="text-[10px] text-gray-500 font-medium block mt-1">Volumen: ${product.volumeOrWeight}</span>
+                  
+                  <div class="flex items-center space-x-1 mt-2 mb-3">
+                    <div class="flex text-gold">${starsHTML}</div>
+                    <span class="text-[10px] text-gray-400 font-semibold ml-1">(${product.rating}.0)</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between border-t border-gray-100 dark:border-neutral-800 pt-3 mt-1">
+                  <span class="font-serif text-xl font-bold tracking-tight text-charcoal dark:text-white">$${product.price.toFixed(2)}</span>
+                  <button onclick="addToCartAndToast(${product.id})" class="text-[11px] uppercase tracking-[0.2em] font-black text-gold hover:text-charcoal dark:hover:text-white transition-all duration-200 cursor-pointer">
+                    + Agregar
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons(); // Bind icon render symbols
+      }
+
+      // Handle category tag filtering on clicks
+      function selectCategoryTag(tag) {
+        currentCategory = tag;
+        
+        // Highlight active button visually
+        document.querySelectorAll('.filter-tag-btn').forEach(btn => {
+          if (btn.getAttribute('data-tag') === tag) {
+            btn.className = "filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-gold text-black border-gold shadow-md";
+          } else {
+            btn.className = "filter-tag-btn px-6 py-3 text-[10px] uppercase tracking-[0.25em] font-black rounded-none border transition-all duration-300 cursor-pointer bg-white dark:bg-luxe-gray hover:bg-[#F8E8E8] dark:hover:bg-neutral-800 text-charcoal dark:text-white border-gold/20";
+          }
+        });
+
+        // Trigger render
+        renderCatalog();
+      }
+
+      function clearLiveSearchQuery() {
+        document.getElementById('search-input-field').value = '';
+        currentSearchQuery = '';
+        document.getElementById('search-clear-btn').classList.add('hidden');
+        renderCatalog();
+      }
+
+      function resetAllFilters() {
+        clearLiveSearchQuery();
+        selectCategoryTag('all');
+      }
+
+      // TOAST NOTIFICATIONS POPUP CONTROLLERS
+      function triggerToast(text) {
+        const id = Date.now();
+        const container = document.getElementById('toast-wrapper-container');
+        
+        const card = document.createElement('div');
+        card.id = `toast-${id}`;
+        card.className = "flex items-center gap-3.5 bg-neutral-900 text-white border border-gold px-5 py-4 shadow-2xl rounded-none transform translate-y-3 opacity-0 transition-all duration-300 cursor-pointer pointer-events-auto hover:bg-black";
+        card.innerHTML = `
+          <i data-lucide="sparkles" class="w-4 h-4 text-gold shrink-0"></i>
+          <span class="text-xs uppercase tracking-wide font-medium leading-relaxed">${text}</span>
+          <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-white ml-2"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        `;
+        
+        container.appendChild(card);
+        lucide.createIcons();
+
+        // Slide in
+        setTimeout(() => {
+          card.classList.remove('translate-y-3', 'opacity-0');
+        }, 50);
+
+        // Auto remove timing
+        setTimeout(() => {
+          card.classList.add('translate-y-[-10px]', 'opacity-0');
+          setTimeout(() => { card.remove(); }, 300);
+        }, 2800);
+      }
+
+      // CART REACTIVE DATA ENGINES
+      function addToCartAndToast(productId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return;
+
+        const existing = cart.find(item => item.product.id === productId);
+        if (existing) {
+          existing.quantity += 1;
+          triggerToast(`Se aumentó la cantidad de "${product.name}" en tu bolsa.`);
+        } else {
+          cart.push({ product, quantity: 1 });
+          triggerToast(`"${product.name}" fue agregado a tu bolsa de compra.`);
+        }
+
+        saveCartAndSync();
+      }
+
+      function updateCartBadgeCount() {
+        const totalQty = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+        const badge = document.getElementById('cart-badge-count');
+        
+        if (totalQty > 0) {
+          badge.textContent = totalQty;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      function saveCartAndSync() {
+        localStorage.setItem('jmglows_cart', JSON.stringify(cart));
+        updateCartBadgeCount();
+        renderCartDrawerItems();
+      }
+
+      function renderCartDrawerItems() {
+        const listContainer = document.getElementById('cart-items-wrapper');
+        const emptyState = document.getElementById('cart-drawer-empty-warning');
+        const footerSegment = document.getElementById('cart-drawer-footer');
+        const headerCount = document.getElementById('cart-header-count');
+
+        const totalQty = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+        headerCount.textContent = totalQty;
+
+        if (cart.length === 0) {
+          listContainer.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          footerSegment.classList.add('hidden');
+          return;
+        } else {
+          emptyState.classList.add('hidden');
+          footerSegment.classList.remove('hidden');
+        }
+
+        listContainer.innerHTML = cart.map(item => `
+          <div class="flex items-center gap-4 py-3 border-b border-neutral-100 dark:border-neutral-850">
+            <!-- Image square aspect -->
+            <div class="w-16 h-16 bg-neutral-50 dark:bg-neutral-950 border border-gold/15 shrink-0 overflow-hidden">
+               <img src="${item.product.img}" alt="${item.product.name}" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Details -->
+            <div class="flex-grow min-w-0 space-y-1">
+              <span class="text-[9px] text-gold uppercase tracking-wider font-extrabold block mb-0.5">${item.product.category}</span>
+              <h4 class="font-serif text-[13px] font-bold dark:text-white line-clamp-1 leading-snug">${item.product.name}</h4>
+              <p class="font-sans text-xs text-gold font-bold">$${item.product.price.toFixed(2)}</p>
+              
+              <!-- Mini quantitative trigger layout block -->
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center border border-gold/30">
+                  <button onclick="decrementCartItem(${item.product.id})" class="px-2 py-0.5 text-xs text-gray-500 hover:text-black dark:hover:text-white font-bold">-</button>
+                  <span class="px-2 py-0.5 text-xs font-black text-neutral-800 dark:text-neutral-100">${item.quantity}</span>
+                  <button onclick="incrementCartItem(${item.product.id})" class="px-2 py-0.5 text-xs text-gray-500 hover:text-black dark:hover:text-white font-bold">+</button>
+                </div>
+
+                <!-- Trash trigger -->
+                <button onclick="removeCartItem(${item.product.id})" class="text-neutral-400 hover:text-rose-500 p-1" title="Eliminar artículo">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // Real calculations estimate
+        const subtotal = cart.reduce((acc, curr) => acc + (curr.product.price * curr.quantity), 0);
+        document.getElementById('cart-subtotal-calc').textContent = `$${subtotal.toFixed(2)}`;
+        document.getElementById('cart-total-calc').textContent = `$${subtotal.toFixed(2)}`;
+
+        lucide.createIcons();
+      }
+
+      function incrementCartItem(productId) {
+        const item = cart.find(i => i.product.id === productId);
+        if (item) {
+          item.quantity += 1;
+          saveCartAndSync();
+        }
+      }
+
+      function decrementCartItem(productId) {
+        const item = cart.find(i => i.product.id === productId);
+        if (item) {
+          item.quantity -= 1;
+          if (item.quantity <= 0) {
+            removeCartItem(productId);
+          } else {
+            saveCartAndSync();
+          }
+        }
+      }
+
+      function removeCartItem(productId) {
+        const matched = cart.find(i => i.product.id === productId);
+        if (matched) {
+          cart = cart.filter(i => i.product.id !== productId);
+          triggerToast(`"${matched.product.name}" fue removido de tu bolsa.`);
+          saveCartAndSync();
+        }
+      }
+
+      // MODALS & ORDER PLACEMENT VISIONS
+      function handlePlaceOrderSimulation() {
+        const total = cart.reduce((acc, curr) => acc + (curr.product.price * curr.quantity), 0);
+        
+        // close cart drawer
+        document.getElementById('cart-drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');
+        document.getElementById('cart-drawer-panel').classList.add('translate-x-full');
+
+        // empty local cart states
+        cart = [];
+        saveCartAndSync();
+
+        // render success modal view info
+        document.getElementById('checkout-order-total').textContent = `$${total.toFixed(2)}`;
+        const successModal = document.getElementById('checkout-modal-backdrop');
+        const successCard = document.getElementById('checkout-success-card');
+
+        successModal.classList.remove('opacity-0', 'pointer-events-none');
+        successCard.classList.remove('scale-95');
+        successCard.classList.add('scale-100');
+      }
+
+      function closeCheckoutSuccessModal() {
+        const successModal = document.getElementById('checkout-modal-backdrop');
+        const successCard = document.getElementById('checkout-success-card');
+
+        successModal.classList.add('opacity-0', 'pointer-events-none');
+        successCard.classList.remove('scale-100');
+        successCard.classList.add('scale-95');
+      }
+
+      // PRODUCT DETAIL DIALOG INTERACTIVITY
+      function openProductDetail(productId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return;
+
+        // Populate elements
+        document.getElementById('modal-product-img').src = product.img;
+        document.getElementById('modal-product-img').alt = product.name;
+        document.getElementById('modal-product-category').textContent = product.category;
+        document.getElementById('modal-product-name').textContent = product.name;
+        document.getElementById('modal-product-volume').textContent = `Volumen: ${product.volumeOrWeight}`;
+        document.getElementById('modal-product-price').textContent = `$${product.price.toFixed(2)}`;
+        document.getElementById('modal-product-description').textContent = product.description;
+        document.getElementById('modal-product-ingredients').textContent = product.ingredients;
+
+        // Ribbon Best-Seller
+        const ribbon = document.getElementById('modal-best-seller-ribbon');
+        if (product.isBestSeller) {
+          ribbon.classList.remove('hidden');
+        } else {
+          ribbon.classList.add('hidden');
+        }
+
+        // Stars rating render
+        const starsHTML = Array(5).fill(0).map((_, i) => `
+          <i data-lucide="star" class="w-4 h-4 fill-gold text-gold ${i < product.rating ? '' : 'opacity-30'}"></i>
+        `).join('');
+        document.getElementById('modal-product-stars').innerHTML = starsHTML;
+        document.getElementById('modal-product-rating-num').textContent = `(${product.rating}.0)`;
+
+        // Bullet characteristics features
+        const featuresContainer = document.getElementById('modal-product-features');
+        featuresContainer.innerHTML = product.features.map(feat => `
+          <li class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 bg-gold shrink-0"></span>
+            <span>${feat}</span>
+          </li>
+        `).join('');
+
+        // Modal Action button setup dynamically
+        document.getElementById('modal-action-row').innerHTML = `
+          <button onclick="addToCartAndToast(${product.id}); closeProductDetailModal();" class="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gold hover:bg-neutral-900 hover:text-white text-black text-xs uppercase tracking-[0.2em] font-black rounded-none shadow-lg cursor-pointer transition-colors duration-300">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+            Agregar a la bolsa de Lujo
+          </button>
+        `;
+
+        // Animation transition popup triggers
+        const modalBackdrop = document.getElementById('detail-modal-backdrop');
+        const modalCard = document.getElementById('detail-modal-card');
+
+        modalBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+        modalCard.classList.remove('scale-95');
+        modalCard.classList.add('scale-100');
+
+        lucide.createIcons();
+      }
+
+      function closeProductDetailModal() {
+        const modalBackdrop = document.getElementById('detail-modal-backdrop');
+        const modalCard = document.getElementById('detail-modal-card');
+
+        modalBackdrop.classList.add('opacity-0', 'pointer-events-none');
+        modalCard.classList.remove('scale-100');
+        modalCard.classList.add('scale-95');
+      }
+
+      // SLIDING TESTIMONIAL CAROUSEL CONTROLLER (NATIVE TRANSITION SLIDER)
+      function renderTestimonialSlide() {
+        const box = document.getElementById('testimonials-box');
+        const dotsContainer = document.getElementById('testimonial-dots');
+        const currentData = TESTIMONIALS[currentTestimonialIndex];
+
+        // Stars list HTML
+        const starsHTML = Array(5).fill(0).map((_, i) => `
+          <i data-lucide="star" class="w-4 h-4 ${i < currentData.stars ? 'fill-gold text-gold' : 'text-neutral-300 dark:text-neutral-700'}"></i>
+        `).join('');
+
+        // Outlined render
+        box.innerHTML = `
+          <div class="px-6 max-w-2xl mx-auto space-y-6">
+            <div class="flex items-center justify-center text-gold space-x-1">
+              ${starsHTML}
+            </div>
+            <p class="font-serif text-base sm:text-xl italic text-charcoal dark:text-white leading-relaxed font-light px-4 sm:px-8">
+              "${currentData.comment}"
+            </p>
+            <footer class="mt-4">
+              <cite class="font-sans text-xs uppercase tracking-[0.25em] font-extrabold text-charcoal dark:text-white not-italic">
+                ${currentData.author}
+              </cite>
+              <span class="block text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-widest mt-1 font-semibold">
+                Clienta premium • ${currentData.date}
+              </span>
+            </footer>
+          </div>
+        `;
+
+        // Rectangular dots dashes compiler
+        dotsContainer.innerHTML = TESTIMONIALS.map((_, index) => `
+          <button onclick="jumpToTestimonialIndex(${index})" class="h-1 cursor-pointer transition-all duration-300 ${index === currentTestimonialIndex ? 'w-8 bg-gold' : 'w-2 bg-[#D4AF37]/30'}" aria-label="Ir a opinión"></button>
+        `).join('');
+
+        lucide.createIcons();
+      }
+
+      function slideTestimonialNext() {
+        currentTestimonialIndex = (currentTestimonialIndex + 1) % TESTIMONIALS.length;
+        fadeTestimonialBoxTransition();
+      }
+
+      function slideTestimonialPrev() {
+        currentTestimonialIndex = (currentTestimonialIndex - 1 + TESTIMONIALS.length) % TESTIMONIALS.length;
+        fadeTestimonialBoxTransition();
+      }
+
+      function jumpToTestimonialIndex(index) {
+        currentTestimonialIndex = index;
+        fadeTestimonialBoxTransition();
+      }
+
+      function fadeTestimonialBoxTransition() {
+        const box = document.getElementById('testimonials-box');
+        box.classList.add('opacity-0', 'scale-95');
+        setTimeout(() => {
+          renderTestimonialSlide();
+          box.classList.remove('opacity-0', 'scale-95');
+        }, 180);
+      }
+
+      // NEWSLETTER SIGNUP FEEDBACK HANLDER
+      function handleNewsletterSubmit(e) {
+        e.preventDefault();
+        
+        const formBox = document.getElementById('newsletter-form-box');
+        const successBox = document.getElementById('newsletter-success-box');
+
+        // switch state displays
+        formBox.classList.add('hidden');
+        successBox.classList.remove('hidden');
+      }
+
+      // Footer newsletter simulation trigger
+      function handleFooterNewsletterSubmit() {
+        const input = document.getElementById('footer-newsletter-input');
+        if (input && input.value.trim().length > 5) {
+          triggerToast(`¡Bienvenida! Te has suscrito con éxito a nuestra exclusiva lista VIP.`);
+          input.value = '';
+        } else {
+          triggerToast(`Por favor ingresa un correo electrónico de lujo válido.`);
+        }
+      }
+    </script>
   </body>
 </html>
-
