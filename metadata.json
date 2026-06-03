@@ -1,0 +1,6 @@
+{
+  "name": "J & M. Glows Cosmetics",
+  "description": "Tienda exclusiva de maquillaje de lujo J & M. Glows Cosmetics. Descubre bases, labiales y colecciones premium.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
